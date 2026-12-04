@@ -8,6 +8,7 @@ import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
+import { AssetsModule } from './modules/assets/assets.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -19,6 +20,7 @@ AppModule = __decorate([
                 appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
                 serviceId: 'market-core-api',
             }),
+            AssetsModule,
         ],
         controllers: [AppController],
         providers: [AppService],
