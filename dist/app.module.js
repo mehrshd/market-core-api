@@ -9,6 +9,8 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AssetsModule } from './modules/assets/assets.module.js';
+import { ConfigModule } from '@nestjs/config';
+import { DatabaseModule } from './infrastructure/database/database.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -21,6 +23,10 @@ AppModule = __decorate([
                 serviceId: 'market-core-api',
             }),
             AssetsModule,
+            ConfigModule.forRoot({
+                isGlobal: true,
+            }),
+            DatabaseModule,
         ],
         controllers: [AppController],
         providers: [AppService],
