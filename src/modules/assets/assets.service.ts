@@ -20,7 +20,7 @@ export class AssetsService {
   async create(dto: CreateAssetDto): Promise<Asset> {
     try {
       return await this.assetsRepository.create({
-        symbol: dto.symbol.trim().toUpperCase(),
+        symbol: dto.symbol,
         name: dto.name.trim(),
         type: dto.type,
         description: dto.description?.trim(),
@@ -45,20 +45,13 @@ export class AssetsService {
   }
 
   async update(id: string, dto: UpdateAssetDto): Promise<Asset> {
-    await this.findOne(id);
-
     try {
       const updated = await this.assetsRepository.update(id, {
         ...dto,
-        symbol: dto.symbol?.trim().toUpperCase(),
         name: dto.name?.trim(),
         description: dto.description?.trim(),
       });
-
-      if (!updated) {
-        throw new NotFoundException('Asset not found');
-      }
-
+      if (!updated) throw new NotFoundException('Asset not found');
       return updated;
     } catch (error) {
       this.handleDatabaseError(error);
@@ -66,9 +59,8 @@ export class AssetsService {
   }
 
   async remove(id: string): Promise<{ message: string }> {
-    await this.findOne(id);
-    await this.assetsRepository.remove(id);
-
+    const removed = await this.assetsRepository.remove(id);
+    if (!removed) throw new NotFoundException('Asset not found');
     return { message: 'Asset deleted successfully' };
   }
 

@@ -39,7 +39,8 @@ export class AssetsRepository {
     }
 
     if (search) {
-      params.push(`%${search}%`);
+      const escaped = search.replace(/[\\%_]/g, '\\$&');
+      params.push(`%${escaped}%`);
       conditions.push(
         `(name ILIKE $${params.length} OR symbol ILIKE $${params.length})`,
       );
@@ -116,10 +117,8 @@ export class AssetsRepository {
     return result.rows[0] ?? null;
   }
 
-  async remove(id: string): Promise<void> {
-    await this.db.query(
-      'DELETE FROM assets WHERE id = $1',
-      [id],
-    );
+  async remove(id: string): Promise<boolean> {
+    const result = await this.db.query('DELETE FROM assets WHERE id = $1', [id]);
+    return (result.rowCount ?? 0) > 0;
   }
 }
