@@ -17,16 +17,14 @@ let AppModule = class AppModule {
 AppModule = __decorate([
     Module({
         imports: [
+            ConfigModule.forRoot({ isGlobal: true }),
             ObserveModule.forRoot({
                 appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
                 appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
                 serviceId: 'market-core-api',
             }),
-            AssetsModule,
-            ConfigModule.forRoot({
-                isGlobal: true,
-            }),
             DatabaseModule,
+            AssetsModule,
         ],
         controllers: [AppController],
         providers: [AppService],

@@ -27,7 +27,7 @@ export class AssetsRepository {
   }
 
   async findAll(query: QueryAssetsDto) {
-    const { type, search, page = 1, limit = 20 } = query;
+    const { type, search, page, limit } = query;
     const offset = (page - 1) * limit;
 
     const conditions: string[] = [];

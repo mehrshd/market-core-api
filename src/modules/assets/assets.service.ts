@@ -47,8 +47,9 @@ export class AssetsService {
   async update(id: string, dto: UpdateAssetDto): Promise<Asset> {
     try {
       const updated = await this.assetsRepository.update(id, {
-        ...dto,
+        symbol: dto.symbol,
         name: dto.name?.trim(),
+        type: dto.type,
         description: dto.description?.trim(),
       });
       if (!updated) throw new NotFoundException('Asset not found');
