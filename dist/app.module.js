@@ -11,6 +11,8 @@ import { AppService } from './app.service.js';
 import { AssetsModule } from './modules/assets/assets.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './infrastructure/database/database.module.js';
+import { MarketDataModule } from './modules/market-data/market-data.module.js';
+import { ScheduleModule } from '@nestjs/schedule';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -25,6 +27,8 @@ AppModule = __decorate([
             }),
             DatabaseModule,
             AssetsModule,
+            MarketDataModule,
+            ScheduleModule.forRoot(),
         ],
         controllers: [AppController],
         providers: [AppService],

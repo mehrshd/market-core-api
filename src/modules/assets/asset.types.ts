@@ -5,6 +5,13 @@ export enum AssetType {
   COMMODITY = 'commodity',
 }
 
+export interface AssetMarketData {
+  price: string;
+  provider: string;
+  quoteCurrency: string | null;
+  fetchedAt: Date;
+}
+
 export interface Asset {
   id: string;
   symbol: string;
@@ -13,4 +20,5 @@ export interface Asset {
   description?: string;
   createdAt: Date;
   updatedAt: Date;
+  marketData?: AssetMarketData | null;
 }
