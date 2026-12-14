@@ -10,7 +10,6 @@ import { Transform } from 'class-transformer';
 import { AssetType } from '../asset.types.js';
 
 export class CreateAssetDto {
-
   @Transform(({ value }) =>
     typeof value === 'string' ? value.trim().toUpperCase() : value,
   )
@@ -32,5 +31,4 @@ export class CreateAssetDto {
   @IsString()
   @MaxLength(500)
   description?: string;
-  
 }

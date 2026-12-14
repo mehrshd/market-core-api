@@ -30,7 +30,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 // })
 // export class AppModule {}
 
-
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),

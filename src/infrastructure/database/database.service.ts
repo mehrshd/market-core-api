@@ -1,4 +1,3 @@
-
 // import {
 //   Injectable,
 //   OnModuleDestroy,
@@ -39,9 +38,6 @@
 //     return this.pool.query<T>(sql, params);
 //   }
 // }
-
-
-
 
 import {
   Injectable,
@@ -101,12 +97,9 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       const result = await fn(client);
       await client.query('COMMIT');
       return result;
-
     } catch (error) {
-
       try {
         await client.query('ROLLBACK');
-
       } catch (rollbackError) {
         destroyClient = true;
 
@@ -121,7 +114,6 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       }
 
       throw error;
-
     } finally {
       client.release(destroyClient);
     }

@@ -35,10 +35,7 @@ export class AssetsController {
   }
 
   @Patch(':id')
-  update(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdateAssetDto,
-  ) {
+  update(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateAssetDto) {
     return this.assetsService.update(id, dto);
   }
 

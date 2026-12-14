@@ -7,7 +7,7 @@ async function bootstrap() {
     app.useGlobalPipes(new ValidationPipe({
         whitelist: true,
         forbidNonWhitelisted: true,
-        transform: true
+        transform: true,
     }));
     app.enableShutdownHooks();
     await app.listen(process.env.PORT ?? 3000);

@@ -12,7 +12,7 @@
 // export class UpdateAssetDto {
 
 //     @IsOptional()
-//     @Transform(({value}) => 
+//     @Transform(({value}) =>
 //         typeof value === 'string' ? value.trim().toUpperCase() : value
 //     )
 //     @IsString()
@@ -33,10 +33,8 @@
 //     @IsString()
 //     @MaxLength(500)
 //     description?: string;
-    
+
 // }
-
-
 
 import { PartialType } from '@nestjs/mapped-types';
 import { CreateAssetDto } from './create-asset.dto.js';

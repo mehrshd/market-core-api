@@ -1,4 +1,3 @@
-
 import {
   ConflictException,
   Injectable,
@@ -13,9 +12,7 @@ import { QueryAssetsDto } from './dto/query-assets.dto.js';
 
 @Injectable()
 export class AssetsService {
-  constructor(
-    private readonly assetsRepository: AssetsRepository,
-  ) {}
+  constructor(private readonly assetsRepository: AssetsRepository) {}
 
   async create(dto: CreateAssetDto): Promise<Asset> {
     try {

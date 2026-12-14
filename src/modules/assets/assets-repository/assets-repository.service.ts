@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from '../../../infrastructure/database/database.service.js';
 import { Asset } from '../asset.types.js';
@@ -46,9 +45,7 @@ export class AssetsRepository {
       );
     }
 
-    const where = conditions.length
-      ? `WHERE ${conditions.join(' AND ')}`
-      : '';
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const countResult = await this.db.query<{ total: string }>(
       `SELECT COUNT(*) AS total FROM assets ${where}`,
@@ -91,10 +88,7 @@ export class AssetsRepository {
     return result.rows[0] ?? null;
   }
 
-  async update(
-    id: string,
-    dto: UpdateAssetDto,
-  ): Promise<Asset | null> {
+  async update(id: string, dto: UpdateAssetDto): Promise<Asset | null> {
     const result = await this.db.query<Asset>(
       `UPDATE assets
        SET symbol = COALESCE($1, symbol),
@@ -118,7 +112,9 @@ export class AssetsRepository {
   }
 
   async remove(id: string): Promise<boolean> {
-    const result = await this.db.query('DELETE FROM assets WHERE id = $1', [id]);
+    const result = await this.db.query('DELETE FROM assets WHERE id = $1', [
+      id,
+    ]);
     return (result.rowCount ?? 0) > 0;
   }
 }

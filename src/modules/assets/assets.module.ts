@@ -5,6 +5,6 @@ import { AssetsRepository } from './assets-repository/assets-repository.service.
 
 @Module({
   controllers: [AssetsController],
-  providers: [AssetsService, AssetsRepository]
+  providers: [AssetsService, AssetsRepository],
 })
 export class AssetsModule {}

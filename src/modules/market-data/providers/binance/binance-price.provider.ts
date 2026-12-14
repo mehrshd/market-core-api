@@ -16,77 +16,71 @@ function isRawTickerPrice(value: unknown): value is RawTickerPrice {
   );
 }
 
-
-
 @Injectable()
 export class BinancePriceProvider extends PriceProvider {
-    readonly name = 'binance';
-    private readonly logger = new Logger(BinancePriceProvider.name);
-    private readonly baseUrl: string;
+  readonly name = 'binance';
+  private readonly logger = new Logger(BinancePriceProvider.name);
+  private readonly baseUrl: string;
 
-    constructor(config: ConfigService) {
-        super();
-        this.baseUrl = 
-          config.get<string>('BINANCE_API_URL') ?? 'https://api.binance.com';
+  constructor(config: ConfigService) {
+    super();
+    this.baseUrl =
+      config.get<string>('BINANCE_API_URL') ?? 'https://api.binance.com';
+  }
+
+  async listMarkets(): Promise<MarketListing[]> {
+    throw new Error('not implemented');
+  }
+
+  async getPrices(providerSymbols: string[]): Promise<PriceTick[]> {
+    if (providerSymbols.length === 0) return [];
+
+    const fetchedAt = new Date();
+    const ticks: PriceTick[] = [];
+
+    for (let i = 0; i < providerSymbols.length; i += 100) {
+      const chunk = providerSymbols.slice(i, i + 100);
+
+      const body = await this.get('/api/v3/ticker/price', {
+        symbols: JSON.stringify(chunk),
+      });
+
+      if (!Array.isArray(body)) {
+        throw new Error(
+          `Unexpected ticker response shape: ${JSON.stringify(body).slice(0, 200)}`,
+        );
+      }
+
+      for (const item of body) {
+        if (!isRawTickerPrice(item)) continue;
+
+        ticks.push({
+          providerSymbol: item.symbol,
+          price: item.price,
+          fetchedAt,
+        });
+      }
     }
 
-    async listMarkets(): Promise<MarketListing[]> {
-        throw new Error('not implemented');
+    return ticks;
+  }
+
+  private async get(
+    path: string,
+    params?: Record<string, string>,
+    timeoutMs = 5000,
+  ): Promise<unknown> {
+    const url = new URL(path, this.baseUrl);
+    for (const [key, value] of Object.entries(params ?? {})) {
+      url.searchParams.set(key, value);
     }
 
-    async getPrices(
-        providerSymbols: string[]
-    ): Promise<PriceTick[]> {
-        
-        if (providerSymbols.length === 0) return [];
+    const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
 
-        const fetchedAt = new Date();
-        const ticks: PriceTick[] = [];
-
-        for (let i = 0; i < providerSymbols.length; i += 100) {
-            const chunk = providerSymbols.slice(i, i + 100);
-
-            const body = await this.get('/api/v3/ticker/price', {
-                symbols: JSON.stringify(chunk),
-            });
-
-            if (!Array.isArray(body)) {
-                throw new Error(`Unexpected response from Binance API: ${JSON.stringify(body)}`);
-            }
-
-            for (const item of body) {
-                if (!isRawTickerPrice(item)) {
-                    throw new Error(`Unexpected response from Binance API: ${JSON.stringify(item)}`);
-                }
-
-                ticks.push({
-                    providerSymbol: item.symbol,
-                    price: item.price,
-                    fetchedAt,
-                });
-            }
-        }
-
-        return ticks;
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status} ${path}`);
     }
-    
-      private async get(
-        path: string,
-        params?: Record<string, string>,
-        timeoutMs = 5000
-    ): Promise<unknown> {
-        
-        const url = new URL(path, this.baseUrl);
-        for (const [key, value] of Object.entries(params ?? {})) {
-            url.searchParams.set(key, value);
-        }
 
-        const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
-
-        if (!res.ok) {
-            throw new Error(`HTTP error! status: ${res.status} ${path}`);
-        }
-
-        return res.json() as unknown;
-    }
+    return res.json() as unknown;
+  }
 }
