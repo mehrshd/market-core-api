@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MarketListing, PriceProvider, PriceTick } from '../price-provider.js';
-import { type } from 'os';
 
 interface RawTickerPrice {
   symbol: string;
@@ -49,7 +48,6 @@ function isRawTicker24h(value: unknown): value is RawTicker24h {
 @Injectable()
 export class BinancePriceProvider extends PriceProvider {
   readonly name = 'binance';
-  private readonly logger = new Logger(BinancePriceProvider.name);
   private readonly baseUrl: string;
 
   constructor(config: ConfigService) {
@@ -107,7 +105,6 @@ export class BinancePriceProvider extends PriceProvider {
   async getPrices(providerSymbols: string[]): Promise<PriceTick[]> {
     if (providerSymbols.length === 0) return [];
 
-    const fetchedAt = new Date();
     const ticks: PriceTick[] = [];
 
     for (let i = 0; i < providerSymbols.length; i += 100) {
@@ -116,6 +113,8 @@ export class BinancePriceProvider extends PriceProvider {
       const body = await this.get('/api/v3/ticker/price', {
         symbols: JSON.stringify(chunk),
       });
+
+      const fetchedAt = new Date();
 
       if (!Array.isArray(body)) {
         throw new Error(
