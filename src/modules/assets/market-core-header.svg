@@ -1,0 +1,12 @@
+
+
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="210" viewBox="0 0 900 210">
+  <rect width="900" height="210" rx="18" fill="#080a0d"/>
+  <rect x="30" y="30" width="150" height="150" rx="24" fill="#f2f2f2"/>
+  <path d="M55 135V75h15l25 34 25-34h15v60h-18V104l-22 29-22-29v31z" fill="#080a0d"/>
+  <path d="M145 75v60h-15V75z" fill="#080a0d"/>
+  <text x="215" y="108" fill="#ffffff" font-family="Arial, sans-serif" font-size="55" font-weight="700" letter-spacing="5">MARKET CORE</text>
+  <text x="218" y="148" fill="#9299a3" font-family="Arial, sans-serif" font-size="19" letter-spacing="3">CRYPTO MARKET DATA API</text>
+  <path d="M218 169H850" stroke="#343a42" stroke-width="2"/>
+  <circle cx="218" cy="169" r="4" fill="#ffffff"/>
+</svg>
