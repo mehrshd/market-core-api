@@ -1,7 +1,7 @@
 import {
   Injectable,
   Logger,
-  OnModuleInit,
+  OnApplicationBootstrap,
 } from '@nestjs/common';
 import { InjectDBoot } from '@dboot/nestjs';
 import type { DBoot } from '@dboot/nestjs';
@@ -15,7 +15,7 @@ import type {
 type Param = string | number | boolean | Date | null;
 
 @Injectable()
-export class DatabaseService implements OnModuleInit {
+export class DatabaseService implements OnApplicationBootstrap {
   private readonly logger = new Logger(DatabaseService.name);
   private pool!: Pool;
 
@@ -24,7 +24,7 @@ export class DatabaseService implements OnModuleInit {
     private readonly db: DBoot,
   ) {}
 
-  async onModuleInit(): Promise<void> {
+  async onApplicationBootstrap(): Promise<void> {
     this.pool = this.db.getNativeConnection('main') as Pool;
 
     this.pool.on('error', (err) => {
