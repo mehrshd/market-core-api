@@ -1,84 +1,39 @@
-// import {
-//   Injectable,
-//   OnModuleDestroy,
-//   OnModuleInit,
-// } from '@nestjs/common';
-// import { ConfigService } from '@nestjs/config';
-// import { Pool, QueryResult, QueryResultRow } from 'pg';
-
-// @Injectable()
-// export class DatabaseService
-//   implements OnModuleInit, OnModuleDestroy
-// {
-//   private readonly pool: Pool;
-
-//   constructor(config: ConfigService) {
-//     this.pool = new Pool({
-//       host: config.getOrThrow<string>('DB_HOST'),
-//       port: config.getOrThrow<number>('DB_PORT'),
-//       database: config.getOrThrow<string>('DB_NAME'),
-//       user: config.getOrThrow<string>('DB_USER'),
-//       password: config.getOrThrow<string>('DB_PASSWORD'),
-//     });
-//   }
-
-//   async onModuleInit() {
-//     await this.pool.query('SELECT 1');
-//     console.log('PostgreSQL connected successfully');
-//   }
-
-//   async onModuleDestroy() {
-//     await this.pool.end();
-//   }
-
-//   query<T extends QueryResultRow = QueryResultRow>(
-//     sql: string,
-//     params: (string | number | boolean | Date | null)[] = [],
-//   ): Promise<QueryResult<T>> {
-//     return this.pool.query<T>(sql, params);
-//   }
-// }
-
 import {
   Injectable,
   Logger,
-  OnModuleDestroy,
-  OnModuleInit,
+  OnApplicationBootstrap,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
+import { InjectDBoot } from '@dboot/nestjs';
+import type { DBoot } from '@dboot/nestjs';
+import type {
+  Pool,
+  PoolClient,
+  QueryResult,
+  QueryResultRow,
+} from 'pg';
 
 type Param = string | number | boolean | Date | null;
 
 @Injectable()
-export class DatabaseService implements OnModuleInit, OnModuleDestroy {
+export class DatabaseService implements OnApplicationBootstrap {
   private readonly logger = new Logger(DatabaseService.name);
-  private readonly pool: Pool;
+  private pool!: Pool;
 
-  constructor(config: ConfigService) {
-    this.pool = new Pool({
-      host: config.getOrThrow<string>('DB_HOST'),
-      port: Number(config.getOrThrow('DB_PORT')),
-      database: config.getOrThrow<string>('DB_NAME'),
-      user: config.getOrThrow<string>('DB_USER'),
-      password: config.getOrThrow<string>('DB_PASSWORD'),
-      max: 10,
-      connectionTimeoutMillis: 5000,
-      idleTimeoutMillis: 30000,
+  constructor(
+    @InjectDBoot()
+    private readonly db: DBoot,
+  ) {}
+
+  async onApplicationBootstrap(): Promise<void> {
+    this.pool = this.db.getNativeConnection('main') as Pool;
+
+    this.pool.on('error', (err) => {
+      this.logger.error(`Idle client error: ${err.message}`);
     });
 
-    this.pool.on('error', (err) =>
-      this.logger.error(`Idle client error: ${err.message}`),
-    );
-  }
-
-  async onModuleInit() {
     await this.pool.query('SELECT 1');
-    this.logger.log('PostgreSQL connected');
-  }
 
-  async onModuleDestroy() {
-    await this.pool.end();
+    this.logger.log('PostgreSQL connected');
   }
 
   query<T extends QueryResultRow = QueryResultRow>(
@@ -88,7 +43,9 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     return this.pool.query<T>(sql, params);
   }
 
-  async withTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  async withTransaction<T>(
+    fn: (client: PoolClient) => Promise<T>,
+  ): Promise<T> {
     const client = await this.pool.connect();
     let destroyClient = false;
 
@@ -103,14 +60,12 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       } catch (rollbackError) {
         destroyClient = true;
 
-        const rollbackErrorMessage =
+        const message =
           rollbackError instanceof Error
             ? rollbackError.message
             : String(rollbackError);
 
-        this.logger.error(
-          `Error rolling back transaction: ${rollbackErrorMessage}`,
-        );
+        this.logger.error(`Error rolling back transaction: ${message}`);
       }
 
       throw error;
@@ -118,4 +73,5 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       client.release(destroyClient);
     }
   }
+  
 }

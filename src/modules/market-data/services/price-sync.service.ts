@@ -18,10 +18,28 @@ export class PriceSyncService {
     private readonly binance: BinancePriceProvider,
   ) {}
 
+  private isSyncing = false;
+
   @Cron(CronExpression.EVERY_10_SECONDS)
-    async handleScheduledSync(): Promise<void> {
-        await this.sync();
+  async handleScheduledSync(): Promise<void> {
+    if (this.isSyncing) {
+      this.logger.warn('Price sync skipped: previous sync is still running.');
+      return;
     }
+
+    this.isSyncing = true;
+
+    try {
+      await this.sync();
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : String(error);
+
+      this.logger.error(`Scheduled price sync failed: ${message}`);
+    } finally {
+      this.isSyncing = false;
+    }
+  }
 
   async sync(): Promise<{ updated: number; skipped: number }> {
     const sourcesResult = await this.db.query<ActivePriceSource>(
