@@ -45,6 +45,7 @@ function isRawTicker24h(value: unknown): value is RawTicker24h {
   return hasStrings(value, ['symbol', 'quoteVolume']);
 }
 
+
 @Injectable()
 export class BinancePriceProvider extends PriceProvider {
   readonly name = 'binance';
