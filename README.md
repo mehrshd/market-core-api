@@ -1,4 +1,4 @@
-![Market Core](modules/assets/market-core-header.svg)
+![Market Core](./src/modules/assets/market-core-header.svg)
 
 ![NestJS](https://img.shields.io/badge/NestJS-TypeScript-ea2845?style=flat-square)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169e1?style=flat-square)
